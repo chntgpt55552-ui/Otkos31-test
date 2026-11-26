@@ -1,0 +1,61 @@
+name: Publish test preview
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: test-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: chntgpt55552-ui/Otkos31-demo
+          ref: feature/measurement-spec-3
+          path: source
+          persist-credentials: false
+      - name: Build standalone preview
+        working-directory: source
+        run: |
+          mkdir -p preview
+          python3 - <<'PY'
+          import pathlib,re
+          root=pathlib.Path('.')
+          h=(root/'index.html').read_text()
+          def inline(m):
+              p=root/m.group(1)
+              return '<script>'+p.read_text().replace('</script','<\\/script')+'</script>'
+          h,n=re.subn(r'<script src="([^"]+)"></script>',inline,h)
+          assert n>=22,n
+          h=re.sub(r'<link rel="(?:manifest|icon)"[^>]*>','',h)
+          h=h.replace('const sw=navigator.serviceWorker','const sw=null')
+          h=h.replace('v127-preview31.0','TEST • isolated preview')
+          h=h.replace('window.localStorage.getItem(key)','window.localStorage.getItem("preview:"+key)').replace('window.localStorage.setItem(key, value)','window.localStorage.setItem("preview:"+key, value)').replace('window.localStorage.removeItem(key)','window.localStorage.removeItem("preview:"+key)')
+          assert not re.search(r'<script[^>]+src=',h)
+          assert 'const sw=null' in h
+          assert h.count('"preview:"+key') == 3
+          assert 'TEST • isolated preview' in h
+          (root/'preview'/'OTKOS31_TEST.html').write_text(h)
+          import os
+          (root/'preview'/'BUILD.txt').write_text(__import__('subprocess').check_output(['git','rev-parse','HEAD'],text=True).strip()+'\n')
+          PY
+      - name: Prepare site
+        run: |
+          cp source/preview/OTKOS31_TEST.html source/preview/index.html
+          touch source/preview/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/preview
+      - uses: actions/deploy-pages@v4
+        id: deploy
