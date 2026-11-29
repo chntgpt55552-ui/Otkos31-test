@@ -1,4 +1,4 @@
-name: Publish verified PWA 31.6
+name: Publish verified PWA
 on:
   workflow_dispatch:
   push:
@@ -9,7 +9,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: test-pages
   cancel-in-progress: false
 jobs:
   build:
