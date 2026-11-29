@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: chntgpt55552-ui/Otkos31-demo
-          ref: c3f5b47de0dbaa83e51125dde11112b76edbb719
+          ref: 4c72efd38a65d2e67d4ad03fc2357f4e52f9f51e
           persist-credentials: false
       - run: |
           node scripts/sync-pwa.cjs --check
@@ -33,7 +33,7 @@ jobs:
               dest=root/'site'/asset
               dest.parent.mkdir(parents=True,exist_ok=True)
               shutil.copyfile(root/asset,dest)
-          (root/'site'/'BUILD.txt').write_text('c3f5b47de0dbaa83e51125dde11112b76edbb719\n')
+          (root/'site'/'BUILD.txt').write_text('4c72efd38a65d2e67d4ad03fc2357f4e52f9f51e\n')
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
