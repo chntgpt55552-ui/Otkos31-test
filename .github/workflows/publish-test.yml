@@ -1,0 +1,50 @@
+name: Publish verified test build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-test.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: chntgpt55552-ui/Otkos31-demo
+          ref: 47e9fb8106c78901a7c8d66d8ddba8aa7b8ea8fd
+          persist-credentials: false
+      - run: |
+          node scripts/sync-pwa.cjs --check
+          node --test tests/*.test.cjs
+          mkdir -p site
+          python3 - <<'PY'
+          import pathlib,re,shutil
+          root=pathlib.Path('.')
+          h=(root/'index.html').read_text()
+          assets=['index.html','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png']+re.findall(r'<script src="([^"]+)"></script>',h)
+          for asset in assets:
+              dest=root/'site'/asset
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(root/asset,dest)
+          (root/'site'/'BUILD.txt').write_text('47e9fb8106c78901a7c8d66d8ddba8aa7b8ea8fd\n')
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
