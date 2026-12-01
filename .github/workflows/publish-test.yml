@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: chntgpt55552-ui/Otkos31-demo
-          ref: 206c5563069f9ea29e3178a826cd70fa84f7dbfa
+          ref: f88633afb4636fa5d3d2a38e1acac5195729de9a
           persist-credentials: false
       - run: |
           node scripts/sync-pwa.cjs --check
