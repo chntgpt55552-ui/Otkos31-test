@@ -18,23 +18,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: chntgpt55552-ui/Otkos31-demo
-          ref: 7bc369604ce7421af1fe75a1e6351ab5af6817b2
+          ref: 734ab26c20586c8f52a6a414aefa87d9fe49bed6
           persist-credentials: false
       - run: |
           node scripts/sync-pwa.cjs --check
           node --test tests/*.test.cjs
-          mkdir -p site
-          python3 - <<'PY'
-          import pathlib,re,shutil
-          root=pathlib.Path('.')
-          h=(root/'index.html').read_text()
-          assets=['index.html','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png']+re.findall(r'<script src="([^"]+)"></script>',h)
-          for asset in assets:
-              dest=root/'site'/asset
-              dest.parent.mkdir(parents=True,exist_ok=True)
-              shutil.copyfile(root/asset,dest)
-          (root/'site'/'BUILD.txt').write_text('7bc369604ce7421af1fe75a1e6351ab5af6817b2\n')
-          PY
+          node scripts/package-test-pwa.cjs site
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
